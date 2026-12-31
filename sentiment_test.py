@@ -17,7 +17,7 @@ def okt_tokenizer(text):
 #     min_df=3, max_df=0.9 # 토큰의 출현 빈도가 최소 3번이상 최대 90% 이하인 것만 사용
 # )
 
-# 저장된 TF-IDF 벡터 데이터 불러오기
+# 저장된 TF-IDF 벡터 학습 모델 불러오기
 tfidf = joblib.load("backup/tfidf_train.pkl")
 
 # 저장된 최적화된 로지스틱 회귀모델 불러오기
