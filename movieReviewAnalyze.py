@@ -67,7 +67,7 @@ nsmc_train_tfidf = tfidf.transform(nsmc_train_df["document"]) # 벡터화 변환
 print(nsmc_train_tfidf)
 
 # 학습 데이터 텍스트를 벡터화한 데이터를 저장
-joblib.dump(nsmc_train_tfidf, "backup/tfidf_train.pkl")
+joblib.dump(tfidf, "backup/tfidf_train.pkl")
 
 # LogisticRegression 모델 생성
 SA_lr = LogisticRegression(random_state=0)
