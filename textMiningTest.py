@@ -43,7 +43,7 @@ model = LogisticRegression()
 model.fit(X, labels)
 
 # 새로운 리뷰 작성
-new_reviews = ["정말 재미있는 훌륭한 영화다"]
+new_reviews = ["정말 지루하고 재미없는 영화다"]
 
 # 새로운 리뷰를 벡터화
 new_X = vectorizer.transform(new_reviews)
