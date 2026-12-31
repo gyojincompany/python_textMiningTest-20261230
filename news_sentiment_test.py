@@ -3,6 +3,7 @@ import pandas as pd
 import joblib
 from konlpy.tag import Okt
 from sklearn.feature_extraction.text import TfidfVectorizer # TF-IDF 기반 벡터화 모듈
+import matplotlib.pyplot as plt
 
 # 준비된 뉴스 json 파일 불러오기
 with open("data/코로나_naver_news.json", encoding="utf-8") as f:
@@ -147,6 +148,7 @@ print(NEG_description_nouns_join)
 
 # 결과 시각화 하기
 
+# 긍정 뉴스
 # TF-IDF 기반 DTM 구성하기 -> 중요 단어를 판별하기 위함
 POS_tfidf = TfidfVectorizer(tokenizer=okt_tokenizer, min_df=2)
 # min_df=2 최소 2개의 문서에 등장한 단어만 사용
@@ -171,4 +173,53 @@ POS_words = sorted(
 
 print(POS_words)
 
+# 부정 뉴스
+# TF-IDF 기반 DTM 구성하기 -> 중요 단어를 판별하기 위함
+NEG_tfidf = TfidfVectorizer(tokenizer=okt_tokenizer, min_df=2)
+# min_df=2 최소 2개의 문서에 등장한 단어만 사용
 
+# 학습 및 DTM으로 만들기
+NEG_dtm = NEG_tfidf.fit_transform(NEG_description_nouns_join)
+print(NEG_dtm)
+
+# 단어별 TF-IDF의 합계 구하기
+NEG_vocab = dict() # 단어와 TF_IDF 점수를 저장할 빈 딕셔너리 생성
+
+for idx, word in enumerate(NEG_tfidf.get_feature_names_out()):
+    NEG_vocab[word] = NEG_dtm.getcol(idx).sum()
+
+# print(POS_vocab)
+
+NEG_words = sorted(
+    NEG_vocab.items(),
+    key=lambda x: x[1],
+    reverse=True
+)
+print("-------------- 부정 뉴스 단어 DTM -----------------")
+print(NEG_words)
+
+# DTM 기반 단어 사전의 상위 단어로 bar 차트 그리기
+
+# 한글 깨짐 방지
+plt.rcParams['font.family'] = "Malgun Gothic" # 맑은 고딕
+plt.rcParams['axes.unicode_minus'] = False # 마이너스 기호 깨짐 방지
+
+max = 15
+
+# 긍정 뉴스의 상위 15개 단어 바 그래프
+plt.bar(range(max), [i[1] for i in POS_words[:max]], color="blue")
+plt.title(f"긍정 뉴스의 단어 상위 {max}개", fontsize=15)
+plt.xlabel("단어", fontsize=12)
+plt.ylabel("TF-IDF의 합", fontsize=12)
+plt.xticks(range(max), [i[0] for i in POS_words[:max]], rotation=70)
+
+plt.show()
+
+# 부정 뉴스의 상위 15개 단어 바 그래프
+plt.bar(range(max), [i[1] for i in NEG_words[:max]], color="blue")
+plt.title(f"부정 뉴스의 단어 상위 {max}개", fontsize=15)
+plt.xlabel("단어", fontsize=12)
+plt.ylabel("TF-IDF의 합", fontsize=12)
+plt.xticks(range(max), [i[0] for i in NEG_words[:max]], rotation=70)
+
+plt.show()
