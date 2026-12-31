@@ -2,6 +2,7 @@ import json
 import pandas as pd
 import joblib
 from konlpy.tag import Okt
+from sklearn.feature_extraction.text import TfidfVectorizer # TF-IDF 기반 벡터화 모듈
 
 # 준비된 뉴스 json 파일 불러오기
 with open("data/코로나_naver_news.json", encoding="utf-8") as f:
@@ -123,11 +124,6 @@ for descr in POS_description_nouns:
 
 print(POS_description_nouns_join)
 
-# 긍정 뉴스에서 형태소 분석 : 명사 추출 -> 긍정 뉴스에 많이 쓰인 단어를 추출
-POS_description = POS_data_df["description"] # 긍정 뉴스의 요약열만 추출
-
-print(POS_description)
-
 # 부정 뉴스에서 형태소 분석 : 명사 추출 -> 부정 뉴스에 많이 쓰인 단어를 추출
 NEG_description = NEG_data_df["description"] # 긍정 뉴스의 요약열만 추출
 
@@ -149,5 +145,30 @@ for descr in NEG_description_nouns:
 
 print(NEG_description_nouns_join)
 
+# 결과 시각화 하기
+
+# TF-IDF 기반 DTM 구성하기 -> 중요 단어를 판별하기 위함
+POS_tfidf = TfidfVectorizer(tokenizer=okt_tokenizer, min_df=2)
+# min_df=2 최소 2개의 문서에 등장한 단어만 사용
+
+# 학습 및 DTM으로 만들기
+POS_dtm = POS_tfidf.fit_transform(POS_description_nouns_join)
+print(POS_dtm)
+
+# 단어별 TF-IDF의 합계 구하기
+POS_vocab = dict() # 단어와 TF_IDF 점수를 저장할 빈 딕셔너리 생성
+
+for idx, word in enumerate(POS_tfidf.get_feature_names_out()):
+    POS_vocab[word] = POS_dtm.getcol(idx).sum()
+
+# print(POS_vocab)
+
+POS_words = sorted(
+    POS_vocab.items(),
+    key=lambda x: x[1],
+    reverse=True
+)
+
+print(POS_words)
 
 
